@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResidenceCore · FUTO hostel allocation</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Outfit (fresh, round) + Space Mono for tags -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1721 0%, #1c2e3f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* main container — totally different: dark glass with pastel accents */
+        .app-container {
+            max-width: 1500px;
+            width: 100%;
+            background: rgba(18, 30, 41, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 3.5rem;
+            padding: 2rem 2.2rem 2.8rem 2.2rem;
+            border: 1px solid rgba(120, 200, 255, 0.2);
+            box-shadow: 0 40px 80px -15px #00000080, 0 0 0 1px #4b9fff1a inset;
+        }
+
+        /* header — pastel / mint / peach vibes */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 2rem;
+            border-bottom: 3px dashed #ffb87c;
+            padding-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .header i {
+            font-size: 2.8rem;
+            color: #ffb87c;
+            filter: drop-shadow(0 0 8px #ffa55c);
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(130deg, #fde68a, #ffb87c, #a7e0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .header .badge {
+            margin-left: auto;
+            background: #2f4156;
+            padding: 0.6rem 2rem;
+            border-radius: 60px;
+            color: #b4e6ff;
+            font-weight: 600;
+            border: 1px solid #6d8eb0;
+        }
+
+        /* auth section — rounded, bright */
+        .auth-section {
+            background: #1e3347d9;
+            border-radius: 3rem;
+            padding: 2rem 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #ffcf9a70;
+            box-shadow: 0 15px 30px -15px #000000cc;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.2rem;
+        }
+        .auth-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #cadff5;
+            border: 2px solid #54789e;
+            font-family: 'Outfit', sans-serif;
+        }
+        .auth-tab-btn i { margin-right: 10px; }
+        .auth-tab-btn.active {
+            background: #ffb054;
+            color: #0e1f2b;
+            border-color: #ffb87c;
+            box-shadow: 0 0 30px #ffb054cc;
+        }
+
+        .auth-panel {
+            display: none;
+            animation: scaleIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+        }
+        .auth-panel.active-panel { display: block; }
+
+        @keyframes scaleIn { 0%{opacity:0; transform:scale(0.96);} 100%{opacity:1; transform:scale(1);} }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+            max-width: 460px;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: #2b4055;
+            border-radius: 3rem;
+            padding: 0.1rem 2rem;
+            border: 2px solid #6485a3;
+        }
+        .input-group:focus-within {
+            border-color: #ffb87c;
+            box-shadow: 0 0 0 3px #ffb87c60;
+        }
+        .input-group i {
+            color: #ffb054;
+            font-size: 1.3rem;
+            width: 34px;
+        }
+        .input-group input, .input-group select {
+            background: transparent;
+            border: none;
+            padding: 1rem 0;
+            width: 100%;
+            color: #f0f9ff;
+            font-size: 1rem;
+            font-weight: 500;
+            outline: none;
+        }
+        .input-group option { background: #1e3347; }
+        .input-group input::placeholder { color: #9eb9d0; }
+        .auth-btn {
+            background: #ffb054;
+            border: none;
+            padding: 1rem;
+            border-radius: 3rem;
+            font-weight: 800;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #0f202b;
+            transition: 0.2s;
+            margin-top: 0.8rem;
+            box-shadow: 0 10px 18px -6px #ffa040;
+        }
+        .auth-btn:hover { background: #ffa33c; transform: scale(1.02); }
+
+        /* user bar — different style */
+        .user-bar {
+            background: #1d3143f2;
+            border-radius: 5rem;
+            padding: 1rem 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border: 2px solid #ffb87c;
+            box-shadow: 0 8px 0 #0e1a24;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 58px; height: 58px;
+            background: linear-gradient(135deg, #fee69a, #ffb87c);
+            border-radius: 40% 60% 40% 60% / 60% 40% 60% 40%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #0e1f2b;
+            border: 2px solid white;
+        }
+        .user-details h3 { color: #fee69a; font-weight: 700; font-size: 1.4rem; }
+        .user-details p { color: #b4d6ff; font-weight: 500; }
+        .logout-btn {
+            background: #ffb87c30;
+            border: 2px solid #ffb87c;
+            color: #ffb87c;
+            padding: 0.6rem 2.4rem;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        .logout-btn:hover { background:#ffb87c; color:#0f202b; }
+
+        /* dashboard area */
+        .dashboard {
+            display: none;
+            margin-top: 2.2rem;
+        }
+        .dashboard.active-dash { display: block; }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffdeaf;
+            margin-bottom: 1.8rem;
+            border-left: 12px solid #ffb054;
+            padding-left: 1.5rem;
+            text-shadow: 2px 2px 0 #0a1923;
+        }
+
+        /* hostel grid — totally different card shape & colors */
+        .hostel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        .hostel-card {
+            background: #213a4e;
+            border-radius: 3rem 1rem 3rem 1rem;
+            padding: 2rem 1.2rem 1.8rem 1.2rem;
+            border: 2px solid #ffbe6e60;
+            box-shadow: 12px 12px 0 #0d1f2b;
+            transition: 0.2s;
+            clip-path: polygon(0% 0%, 85% 0%, 100% 15%, 100% 100%, 15% 100%, 0% 85%);
+        }
+        .hostel-card:hover { transform: translate(-4px, -4px); box-shadow: 16px 16px 0 #0d1f2b; border-color: #ffb87c; }
+        .hostel-name {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #fee69a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .hostel-name i { color: #ffb054; font-size: 2.2rem; text-shadow: 2px 2px 0 #00000060; }
+        .capacity {
+            color: #cae2ff;
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 14px 0 8px;
+        }
+        .capacity span { color: #ffb87c; font-weight: 800; font-size: 1.2rem; }
+        .status-badge {
+            display: inline-block;
+            background: #2e506e;
+            padding: 0.4rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ffdea4;
+            border: 1px solid #ffb87c;
+        }
+        .status-badge.available { background: #3e6a8f; color: white; }
+
+        .apply-btn {
+            background: #1a3345;
+            border: 2px solid #ffb054;
+            color: #ffb054;
+            font-weight: 800;
+            padding: 0.8rem 1rem;
+            width: 100%;
+            border-radius: 2rem 0.5rem 2rem 0.5rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 1.1rem;
+        }
+        .apply-btn:hover:not(:disabled) { background: #ffb054; color: #0f202b; border-color: #ffdeaf; }
+        .apply-btn:disabled {
+            opacity: 0.4;
+            border-color: #6f8aa3;
+            color: #a1bfdb;
+            background: #2b4055;
+        }
+
+        /* admin panels — blocky, different */
+        .admin-panels {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .list-card {
+            background: #1b3143;
+            border-radius: 2rem 0.5rem 2rem 0.5rem;
+            padding: 2rem;
+            border: 2px solid #febf70;
+            box-shadow: 8px 8px 0 #0f1b26;
+        }
+        .list-header {
+            display: flex;
+            gap: 30px;
+            color: #ffdcaa;
+            font-weight: 700;
+            border-bottom: 3px dotted #febf70;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+        .student-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #284b64;
+            margin: 1rem 0;
+            padding: 1rem 1.8rem;
+            border-radius: 3rem 0.8rem 3rem 0.8rem;
+            color: #f0f9ff;
+            border: 1px solid #ffb054;
+            flex-wrap: wrap;
+        }
+        .student-info { display: flex; gap: 2.5rem; align-items: center; flex-wrap: wrap; }
+        .student-name { font-weight: 700; color: #fedaab; }
+        .hostel-tag {
+            background: #3b5f7e;
+            color: #fee69a;
+            padding: 0.3rem 1.6rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid #ffd58c;
+        }
+        .accept-action button {
+            background: #ffb054;
+            border: none;
+            color: #0b1b27;
+            font-weight: 800;
+            padding: 0.5rem 2rem;
+            border-radius: 2rem 0.3rem 2rem 0.3rem;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 #0e212f;
+            transition: 0.1s;
+        }
+        .accept-action button:hover { background: #ffa33c; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #0e212f; }
+
+        .empty-msg { color: #aac6e0; padding: 0.8rem; font-style: italic; }
+        .footer-note {
+            margin-top: 2.5rem;
+            color: #85a9c7;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <i class="fas fa-umbrella-beach"></i>
+        <h1>ResidenceCore · FUTO</h1>
+        <div class="badge"><i class="fas fa-venus-mars"></i> gender‑based hostels</div>
+    </div>
+
+    <!-- AUTH SECTION (identical functionality) -->
+    <div class="auth-section" id="authSection">
+        <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tabRegister"><i class="fas fa-user-plus"></i> register</button>
+            <button class="auth-tab-btn" id="tabLogin"><i class="fas fa-sign-in-alt"></i> login</button>
+        </div>
+        <!-- register panel -->
+        <div class="auth-panel active-panel" id="registerPanel">
+            <div class="auth-form">
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="regName" placeholder="full name"></div>
+                <div class="input-group"><i class="fas fa-id-card"></i><input type="text" id="regReg" placeholder="registration number"></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="regPass" placeholder="password"></div>
+                <div class="input-group"><i class="fas fa-user-tag"></i>
+                    <select id="regRole">
+                        <option value="student">student</option>
+                        <option value="admin">admin</option>
+                    </select>
+                </div>
+                <button class="auth-btn" id="registerBtn"><i class="fas fa-check"></i> create account</button>
+            </div>
+        </div>
+        <!-- login panel -->
+        <div class="auth-panel" id="loginPanel">
+            <div class="auth-form">
+                <div class="input-group"><i class="fas fa-id-card"></i><input type="text" id="loginReg" placeholder="registration number"></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="loginPass" placeholder="password"></div>
+                <button class="auth-btn" id="loginBtn"><i class="fas fa-arrow-right-to-bracket"></i> login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER BAR (logged in) -->
+    <div class="user-bar" id="userBar" style="display: none;">
+        <div class="user-info" id="userInfo">
+            <div class="avatar"><i class="fas fa-user" id="userAvatarIcon"></i></div>
+            <div class="user-details">
+                <h3 id="displayName">Name</h3>
+                <p id="displayRegRole">reg · role</p>
+            </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> logout</button>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div class="dashboard" id="studentDashboard">
+        <div class="section-title"><i class="fas fa-door-open"></i> hostel applications · boys / girls</div>
+        <div class="hostel-grid" id="studentHostelGrid"></div>
+        <div style="color:#c6e2ff; background:#1f3d55; border-radius: 2rem 0.5rem; padding:1.5rem; border:2px solid #ffb87c; box-shadow: 5px 5px 0 #0e212f;">
+            <i class="fas fa-hourglass-half" style="color:#ffb054;"></i> pending applications wait for admin validation.
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="dashboard" id="adminDashboard">
+        <div class="admin-panels">
+            <div class="list-card">
+                <div class="section-title" style="font-size:1.5rem;"><i class="fas fa-building"></i> hostel summary</div>
+                <div id="adminHostelList"></div>
+            </div>
+            <div class="list-card">
+                <div class="section-title" style="font-size:1.5rem;"><i class="fas fa-user-clock"></i> pending applications</div>
+                <div id="pendingApplicationsList"></div>
+            </div>
+            <div class="list-card">
+                <div class="section-title" style="font-size:1.5rem;"><i class="fas fa-check-circle"></i> validated allocations</div>
+                <div id="allocatedStudentsList"></div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">⚡ totally different look · hostel A,B,E, NDDC (boys) · C,D, Tetfund (girls)</div>
+</div>
+
+<script>
+    (function() {
+        // --- MOCK DATA with EXACT hostel names & icons (different) ---
+        let users = [
+            { name: 'Dr. Emeka', reg: 'ADMIN001', password: 'admin', role: 'admin' },
+            { name: 'Chidi Okonkwo', reg: '2023/23456', password: '1234', role: 'student' }
+        ];
+
+        // NEW hostels with specific names and icons (each unique)
+        let hostels = [
+            { id: 'hA', name: 'hostel A (boys)', totalRooms: 45, available: 12, icon: 'fa-person-booth' },
+            { id: 'hB', name: 'hostel B (boys)', totalRooms: 50, available: 6, icon: 'fa-people-roof' },
+            { id: 'hE', name: 'hostel E (boys)', totalRooms: 40, available: 9, icon: 'fa-tree' },
+            { id: 'hNDDC', name: 'NDDC for boys', totalRooms: 35, available: 3, icon: 'fa-helmet-safety' },
+            { id: 'hC', name: 'hostel C (girls)', totalRooms: 48, available: 10, icon: 'fa-person-dress' },
+            { id: 'hD', name: 'hostel D (girls)', totalRooms: 52, available: 7, icon: 'fa-hand-holding-heart' },
+            { id: 'hT', name: 'Tetfund for girls', totalRooms: 30, available: 4, icon: 'fa-gem' }
+        ];
+
+        // applications (with some pre-filled for demo)
+        let applications = [
+            { studentId: 's1', name: 'Okonkwo Chidi', reg: '2023/23456', appliedHostelId: 'hA', status: 'pending' },
+            { studentId: 's2', name: 'Amara Okafor', reg: '2023/11987', appliedHostelId: 'hC', status: 'pending' },
+            { studentId: 's3', name: 'Yusuf Bello', reg: '2022/34521', appliedHostelId: 'hNDDC', status: 'allocated', allocatedHostelId: 'hNDDC' },
+            { studentId: 's4', name: 'Ngozi Eze', reg: '2023/08732', appliedHostelId: 'hD', status: 'allocated', allocatedHostelId: 'hD' },
+            { studentId: 's5', name: 'Ibrahim Tanko', reg: '2021/45678', appliedHostelId: 'hB', status: 'pending' },
+            { studentId: 's6', name: 'Praise Akpan', reg: '2023/56123', appliedHostelId: 'hT', status: 'pending' },
+            { studentId: 's7', name: 'Zainab Musa', reg: '2022/99871', appliedHostelId: 'hT', status: 'pending' },
+            { studentId: 's8', name: 'Femi Lawson', reg: '2023/54321', appliedHostelId: 'hE', status: 'pending' }
+        ];
+
+        let currentUser = null;
+
+        function getHostelById(id) {
+            return hostels.find(h => h.id === id) || null;
+        }
+
+        // RENDER functions (same logic, different names/icons)
+        function renderStudentHostels() {
+            const container = document.getElementById('studentHostelGrid');
+            if (!container || !currentUser || currentUser.role !== 'student') return;
+            let html = '';
+            hostels.forEach(hostel => {
+                const studentApp = applications.find(app => app.reg === currentUser.reg && app.appliedHostelId === hostel.id);
+                const isPending = studentApp && studentApp.status === 'pending';
+                const isAllocated = studentApp && studentApp.status === 'allocated';
+                const disabled = (isPending || isAllocated || hostel.available === 0);
+
+                let btnText = 'apply';
+                if (isPending) btnText = 'pending';
+                else if (isAllocated) btnText = 'allocated';
+                else if (hostel.available === 0) btnText = 'full';
+
+                html += `<div class="hostel-card">
+                    <div class="hostel-name"><i class="fas ${hostel.icon}"></i> ${hostel.name}</div>
+                    <div class="capacity"><i class="fas fa-bed"></i> <span>${hostel.available}</span> / ${hostel.totalRooms} available</div>
+                    <div class="status-badge ${hostel.available > 0 ? 'available' : ''}">${hostel.available > 0 ? '🟢 open' : '🔴 full'}</div>
+                    <button class="apply-btn" data-hostel-id="${hostel.id}" ${disabled ? 'disabled' : ''}>${btnText}</button>
+                </div>`;
+            });
+            container.innerHTML = html;
+
+            document.querySelectorAll('.apply-btn:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const hostelId = e.target.dataset.hostelId;
+                    if (!currentUser) return;
+                    const already = applications.find(a => a.reg === currentUser.reg && a.appliedHostelId === hostelId);
+                    if (!already) {
+                        const newId = 's' + Date.now() + Math.floor(Math.random()*1000);
+                        applications.push({
+                            studentId: newId,
+                            name: currentUser.name,
+                            reg: currentUser.reg,
+                            appliedHostelId: hostelId,
+                            status: 'pending'
+                        });
+                        const hostel = hostels.find(h => h.id === hostelId);
+                        if (hostel.available > 0) hostel.available -= 1;
+                        renderStudentHostels();
+                        if (currentUser?.role === 'admin') renderAdminPanels();
+                    }
+                });
+            });
+        }
+
+        function renderAdminPanels() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const adminHostelDiv = document.getElementById('adminHostelList');
+            let hostelHtml = '<div class="list-header"><span>hostel</span><span>occupied/total</span><span>available</span></div>';
+            hostels.forEach(h => {
+                const allocatedCount = applications.filter(a => a.allocatedHostelId === h.id && a.status === 'allocated').length;
+                const pendingCount = applications.filter(a => a.appliedHostelId === h.id && a.status === 'pending').length;
+                hostelHtml += `<div class="student-row"><span><i class="fas ${h.icon}" style="color:#ffb054;"></i> ${h.name}</span>
+                    <span>${allocatedCount} / ${h.totalRooms}</span>
+                    <span style="color:#ffb87c;">${h.available} free (${pendingCount} pending)</span></div>`;
+            });
+            adminHostelDiv.innerHTML = hostelHtml;
+
+            const pendingDiv = document.getElementById('pendingApplicationsList');
+            const pendingApps = applications.filter(a => a.status === 'pending');
+            if (pendingApps.length === 0) pendingDiv.innerHTML = '<div class="empty-msg">✨ no pending applications</div>';
+            else {
+                let phtml = '';
+                pendingApps.forEach(app => {
+                    const hostel = getHostelById(app.appliedHostelId);
+                    phtml += `<div class="student-row">
+                        <div class="student-info"><span class="student-name">${app.name}</span> <span style="color:#bbd6f0;">${app.reg}</span> <span class="hostel-tag">${hostel?.name}</span></div>
+                        <div class="accept-action"><button data-app-reg="${app.reg}" data-hostel="${app.appliedHostelId}" class="accept-btn">✓ accept</button></div>
+                    </div>`;
+                });
+                pendingDiv.innerHTML = phtml;
+                document.querySelectorAll('.accept-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const reg = e.target.dataset.appReg;
+                        const hostelId = e.target.dataset.hostel;
+                        const appIndex = applications.findIndex(a => a.reg === reg && a.appliedHostelId === hostelId && a.status === 'pending');
+                        if (appIndex !== -1) {
+                            applications[appIndex].status = 'allocated';
+                            applications[appIndex].allocatedHostelId = hostelId;
+                            renderAdminPanels();
+                        }
+                    });
+                });
+            }
+
+            const allocDiv = document.getElementById('allocatedStudentsList');
+            const allocApps = applications.filter(a => a.status === 'allocated');
+            if (allocApps.length === 0) allocDiv.innerHTML = '<div class="empty-msg">no allocated students</div>';
+            else {
+                let ahtml = '';
+                allocApps.forEach(app => {
+                    const hostel = getHostelById(app.allocatedHostelId || app.appliedHostelId);
+                    ahtml += `<div class="student-row"><span class="student-name">${app.name}</span> <span style="color:#bbd6f0;">${app.reg}</span> <span class="hostel-tag"><i class="fas fa-check" style="color:#9bef8f;"></i> ${hostel?.name}</span></div>`;
+                });
+                allocDiv.innerHTML = ahtml;
+            }
+        }
+
+        function updateUIForUser() {
+            const authSection = document.getElementById('authSection');
+            const userBar = document.getElementById('userBar');
+            const studentDash = document.getElementById('studentDashboard');
+            const adminDash = document.getElementById('adminDashboard');
+
+            if (currentUser) {
+                authSection.style.display = 'none';
+                userBar.style.display = 'flex';
+                document.getElementById('displayName').innerText = currentUser.name;
+                document.getElementById('displayRegRole').innerText = `${currentUser.reg} · ${currentUser.role}`;
+                if (currentUser.role === 'student') {
+                    studentDash.classList.add('active-dash');
+                    adminDash.classList.remove('active-dash');
+                    renderStudentHostels();
+                } else {
+                    adminDash.classList.add('active-dash');
+                    studentDash.classList.remove('active-dash');
+                    renderAdminPanels();
+                }
+            } else {
+                authSection.style.display = 'block';
+                userBar.style.display = 'none';
+                studentDash.classList.remove('active-dash');
+                adminDash.classList.remove('active-dash');
+                document.getElementById('tabRegister').classList.add('active');
+                document.getElementById('tabLogin').classList.remove('active');
+                document.getElementById('registerPanel').classList.add('active-panel');
+                document.getElementById('loginPanel').classList.remove('active-panel');
+            }
+        }
+
+        // event listeners (identical)
+        document.getElementById('tabRegister').addEventListener('click', () => {
+            document.getElementById('tabRegister').classList.add('active');
+            document.getElementById('tabLogin').classList.remove('active');
+            document.getElementById('registerPanel').classList.add('active-panel');
+            document.getElementById('loginPanel').classList.remove('active-panel');
+        });
+        document.getElementById('tabLogin').addEventListener('click', () => {
+            document.getElementById('tabLogin').classList.add('active');
+            document.getElementById('tabRegister').classList.remove('active');
+            document.getElementById('loginPanel').classList.add('active-panel');
+            document.getElementById('registerPanel').classList.remove('active-panel');
+        });
+
+        document.getElementById('registerBtn').addEventListener('click', () => {
+            const name = document.getElementById('regName').value.trim();
+            const reg = document.getElementById('regReg').value.trim();
+            const pass = document.getElementById('regPass').value.trim();
+            const role = document.getElementById('regRole').value;
+            if (!name || !reg || !pass) { alert('fill all fields'); return; }
+            if (users.find(u => u.reg === reg)) { alert('registration number already exists'); return; }
+            users.push({ name, reg, password: pass, role });
+            alert('account created! you can now login');
+            document.getElementById('tabLogin').click();
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const reg = document.getElementById('loginReg').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            const user = users.find(u => u.reg === reg && u.password === pass);
+            if (!user) { alert('invalid credentials'); return; }
+            currentUser = { name: user.name, reg: user.reg, role: user.role };
+            updateUIForUser();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            currentUser = null;
+            updateUIForUser();
+            document.getElementById('loginReg').value = '';
+            document.getElementById('loginPass').value = '';
+        });
+
+        currentUser = null;
+        updateUIForUser();
+    })();
+</script>
+</body>
+</html>
